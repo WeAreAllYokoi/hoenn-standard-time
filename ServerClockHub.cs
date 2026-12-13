@@ -85,7 +85,11 @@ internal sealed class ServerClockHub : IServerClockUser
         _secondsOffset = time["seconds"].Offset;
     }
 
-    /// <summary>The current server clock, or null on a host that attached none.</summary>
+    /// <summary>
+    /// Reads the attached server clock with <see cref="Volatile.Read{T}(ref T)"/> so updates from <see cref="Attach"/>
+    /// are visible to hooks running on each game's thread; returns <see langword="null"/> when no clock is attached, so
+    /// hooks pass straight through.
+    /// </summary>
     private IServerClock? Clock => Volatile.Read(ref _clock);
 
     /// <summary>The hook depth of the game running on the calling thread.</summary>
@@ -107,6 +111,14 @@ internal sealed class ServerClockHub : IServerClockUser
     /// </summary>
     internal void Install()
     {
+        InstallSaveEvents();
+        InstallCalcLocalTimeHook();
+        InstallTimeReaderHooks();
+        InstallStartWallClockHook();
+    }
+
+    private void InstallSaveEvents()
+    {
         _game.Events.SaveLoaded += _ =>
         {
             var state = State;
@@ -126,7 +138,10 @@ internal sealed class ServerClockHub : IServerClockUser
             state.HasSave = true;
             state.FirstDay = null;
         };
+    }
 
+    private void InstallCalcLocalTimeHook()
+    {
         // Let the game recompute gLocalTime, then put the server's time over it: the day of the clock's real date and,
         // while a time-of-day reader is asking, the cycle's time of day; otherwise the real time of day.
         _game.Functions.Wrap(CalcLocalTimeFunction, (context, next) =>
@@ -141,7 +156,10 @@ internal sealed class ServerClockHub : IServerClockUser
             next();
             WriteLocalTime(context, clock, State.Depth > 0);
         });
+    }
 
+    private void InstallTimeReaderHooks()
+    {
         foreach (string reader in TimeReaders)
         {
             _game.Functions.Wrap(reader, (context, next) =>
@@ -188,7 +206,10 @@ internal sealed class ServerClockHub : IServerClockUser
                 }
             });
         }
+    }
 
+    private void InstallStartWallClockHook()
+    {
         // The bedroom's set-the-clock screen asks the player what time it is. On a server the time comes from the clock, so
         // return to the map the way the screen does when it closes (InitTimeBasedEvents, then the return callback) and let the
         // script that opened it carry on.
