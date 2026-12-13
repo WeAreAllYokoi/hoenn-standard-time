@@ -1,0 +1,12 @@
+{
+  "id": "hoenn-standard-time",
+  "game_id": "emerald-expansion",
+  "display_name": "Hoenn Standard Time",
+  "version": "1.0.0",
+  "authors": ["WeAreAllYokoi"],
+  "minimum_recomp_version": "0.1.0",
+  "short_description": "One time of day for every player on a game server.",
+  "description": "On a game server, every player's game takes its time of day from the server's clock: the sky, wild Pokémon, evolutions and every clock in the game show the same hour for everyone, while berries and daily events keep counting real time. Without a server it does nothing.",
+  "dependencies": ["emerald-expansion-sdk:^0.2.0"],
+  "enabled_by_default": true
+}
