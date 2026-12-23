@@ -8,6 +8,27 @@ evolutions and every clock in the game show the same hour for everyone. Berries 
 Without a game server, or on a server with no clock, the mod does nothing and the game keeps its own time. Kanto (the
 FireRed maps in the Emerald build) uses the same clock functions as Hoenn, so the mod works the same in both.
 
+## What it shows
+
+This is a working example for romhackers, and a small one: two C# files. It shows how to:
+
+- **Use a service the game server offers.** `HoennStandardTimeMod.cs`, the place to start, hands the server a
+  `ServerClockHub`, and the server gives it the clock. Without a server that never happens, and the game runs as usual.
+- **Change what the game reads, only while it reads it.** `ServerClockHub.cs` wraps the
+  [game functions](https://github.com/WeAreAllYokoi/eesdk/blob/main/wiki/Game-functions.md) that ask for the time of day, puts the
+  server's time of day in before each one and the server's real time back after. That's how the sky can follow the
+  server's day while berries count real time.
+- **Skip a screen without breaking the story.** The same file closes the bedroom clock screen the way the game does, so
+  the script that opened it carries on.
+
+It runs on our numbered builds of Emerald Expansion, build 47 now, and not on a hack you build yourself, which
+[needs its own SDK](https://github.com/WeAreAllYokoi/pokeemerald-expansion#an-sdk-for-your-own-hack).
+ADMG-101 and the packages this mod builds against aren't public yet, so for now you can read the code but not build or
+run it.
+
+The mod always needs a game server. For the game's own clock in a game played alone, see the SDK's
+[clock guide](https://github.com/WeAreAllYokoi/eesdk/blob/main/wiki/Clock.md).
+
 ## Settings
 
 The mod has no settings of its own. It follows the server's:
