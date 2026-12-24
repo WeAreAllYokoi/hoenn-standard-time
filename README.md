@@ -23,8 +23,6 @@ This is a working example for romhackers, and a small one: two C# files. It show
 
 It runs on our numbered builds of Emerald Expansion, build 47 now, and not on a hack you build yourself, which
 [needs its own SDK](https://github.com/WeAreAllYokoi/pokeemerald-expansion#an-sdk-for-your-own-hack).
-ADMG-101 and the packages this mod builds against aren't public yet, so for now you can read the code but not build or
-run it.
 
 The mod always needs a game server. For the game's own clock in a game played alone, see the SDK's
 [clock guide](https://github.com/WeAreAllYokoi/eesdk/blob/main/wiki/Clock.md).
